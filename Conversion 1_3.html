@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Conversor de Moneda</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f5f5f5;
+      gap: 30px;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .converter {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 320px;
+    }
+    input {
+      width: 120px;
+      padding: 10px;
+      font-size: 16px;
+      text-align: center;
+    }
+    .arrow {
+      cursor: pointer;
+      font-size: 24px;
+      padding: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .version {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <!-- Equivalencia -->
+  <div class="container" id="equivalenciaContainer">
+    <div id="colIzquierda">
+      <label>Argentino</label><br>
+      <input type="number" id="ars" placeholder="0.00" oninput="guardarEquivalencia()">
+    </div>
+
+    <div class="arrow" onclick="intercambiar()">⇆</div>
+
+    <div id="colDerecha">
+      <label>Boliviano</label><br>
+      <input type="number" id="bob" placeholder="0.00" oninput="guardarEquivalencia()">
+    </div>
+  </div>
+
+  <!-- Conversión -->
+  <div class="converter">
+    <div class="row">
+      <label for="monto_bob">Bolivianos:</label>
+      <input type="number" id="monto_bob" placeholder="0.00" oninput="convertir('bob')">
+    </div>
+    <div class="row">
+      <label for="monto_ars">Argentinos:</label>
+      <input type="number" id="monto_ars" placeholder="0.00" oninput="convertir('ars')">
+    </div>
+  </div>
+
+  <!-- Versión -->
+  <div class="version">
+    Versión 1.3
+  </div>
+
+  <script>
+    let invertido = false;
+
+    // Cargar equivalencia guardada al inicio
+    window.onload = function() {
+      let arsEq = localStorage.getItem("arsEq");
+      let bobEq = localStorage.getItem("bobEq");
+
+      if (arsEq && bobEq) {
+        document.getElementById("ars").value = arsEq;
+        document.getElementById("bob").value = bobEq;
+      }
+    };
+
+    // Guardar equivalencia en localStorage y resetear conversiones
+    function guardarEquivalencia() {
+      let arsEq = document.getElementById("ars").value;
+      let bobEq = document.getElementById("bob").value;
+
+      if (arsEq && bobEq) {
+        localStorage.setItem("arsEq", arsEq);
+        localStorage.setItem("bobEq", bobEq);
+      }
+
+      // resetear conversiones
+      document.getElementById("monto_bob").value = 0;
+      document.getElementById("monto_ars").value = 0;
+    }
+
+    // Intercambiar posiciones completas
+    function intercambiar() {
+      invertido = !invertido;
+
+      let container = document.getElementById("equivalenciaContainer");
+      let colIzquierda = document.getElementById("colIzquierda");
+      let colDerecha = document.getElementById("colDerecha");
+
+      // Mover nodos de lugar
+      if (invertido) {
+        container.insertBefore(colDerecha, container.firstChild);
+        container.appendChild(colIzquierda);
+      } else {
+        container.insertBefore(colIzquierda, container.firstChild);
+        container.appendChild(colDerecha);
+      }
+
+      // Guardar la equivalencia tras intercambio
+      guardarEquivalencia();
+    }
+
+    function convertir(origen) {
+      let arsEq = parseFloat(document.getElementById("ars").value);
+      let bobEq = parseFloat(document.getElementById("bob").value);
+
+      if (isNaN(arsEq) || isNaN(bobEq) || arsEq === 0 || bobEq === 0) return;
+
+      let monto_bob = document.getElementById("monto_bob");
+      let monto_ars = document.getElementById("monto_ars");
+
+      if (origen === "bob") {
+        monto_ars.value = (parseFloat(monto_bob.value) * (arsEq / bobEq)).toFixed(2);
+      } else {
+        monto_bob.value = (parseFloat(monto_ars.value) * (bobEq / arsEq)).toFixed(2);
+      }
+    }
+  </script>
+</body>
+</html>
